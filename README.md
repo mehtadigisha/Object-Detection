@@ -205,6 +205,6 @@ Released under the **MIT License**. YOLOv8 is © Ultralytics and licensed under 
  
 ## 👩‍💻 Author
  
-**Digisha Mehta** · [GitHub](https://github.com/mehtadigisha) · [LinkedIn](your-linkedin-url)
+**Digisha Mehta** · [GitHub](https://github.com/mehtadigisha) · [LinkedIn](https://www.linkedin.com/in/digishamehta10102003/)
  
 ⭐ If this helped you, please star the repo!
