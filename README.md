@@ -1,201 +1,210 @@
-# 🚀 Object Detection (No GPU Required)
-
-A **real-time object detection system** built using YOLOv8, optimized for **CPU-only systems** (Intel UHD Graphics / No CUDA).
-
+# 🎯 Real-Time Object Detection on CPU (YOLOv8)
+ 
+![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
+![YOLOv8](https://img.shields.io/badge/YOLOv8-Ultralytics-00FFFF)
+![OpenCV](https://img.shields.io/badge/OpenCV-5C3EE8?logo=opencv&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-CPU-EE4C2C?logo=pytorch&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-green)
+ 
+A **real-time object detection system** built with YOLOv8 and designed for **CPU-only machines** (Intel UHD Graphics, no CUDA). Most YOLO tutorials assume a GPU. This project shows how to get usable frame rates without one, using frame skipping, reduced inference size and the right model size.
+ 
 ---
-
+ 
+## 🎬 Demo
+ 
+**Input**
+ 
+https://github.com/user-attachments/assets/59a4c141-e06a-41c4-8333-e5153c1e1a68
+ 
+**Output**
+ 
+https://github.com/user-attachments/assets/b4298d0b-e381-4533-b8e7-2f2f1bfc90a7
+ 
+---
+ 
 ## 🔥 Features
-
-- ✅ Works on **CPU (no GPU required)**
-- 🎥 Supports **Webcam + Video Input**
-- ⚡ Optimized with:
-  - Frame Skipping
-  - Reduced Inference Size
-- 📊 Live:
-  - FPS counter
-  - Detection count
-- 💾 Optional video saving
-- 🎯 Multiple YOLOv8 model sizes
-
----
-
+ 
+- ✅ Runs on **CPU only**, no GPU required
+- 🎥 **Webcam and video file** input
+- ⚡ CPU optimisations: frame skipping and reduced inference size
+- 📊 Live **FPS counter** and **detection count** overlay
+- 💾 Optional output video saving
+- 🎯 Choice of YOLOv8 models (`n`, `s`, `m`)
+- ⌨️ Interactive prompts **or** command-line flags for automation
+## ⚙️ How It Works
+ 
+```
+Video / Webcam → Resize → Frame-skip check → YOLOv8 inference (reduced size)
+              → Draw boxes + labels → FPS & count overlay → Display / Save
+```
+ 
+On skipped frames, the last detections are reused, so the video stays smooth while the CPU does less work.
+ 
 ## 🧠 Tech Stack
-
-- Python 3.13+
-- OpenCV
-- Ultralytics YOLOv8
-
+ 
+Python · OpenCV · Ultralytics YOLOv8 · PyTorch (CPU build) · NumPy
+ 
 ---
-
+ 
 ## 📦 Installation
-
-### 1. Clone repo
-
+ 
+**1. Clone the repo**
+ 
 ```bash
 git clone https://github.com/mehtadigisha/Object-Detection.git
 cd Object-Detection
 ```
-
-### 2. Create virtual environment
-
+ 
+**2. Create a virtual environment**
+ 
 ```bash
 # Windows
 python -m venv venv
 venv\Scripts\activate
-
+ 
 # macOS / Linux
 python3 -m venv venv
 source venv/bin/activate
 ```
-### 3. Install CPU-only PyTorch **first**
-
-> This guarantees you get the CPU-only build and don't accidentally pull in  
-> a CUDA-dependent wheel that will fail on Intel UHD.
-
+ 
+**3. Install CPU-only PyTorch first**
+ 
+This avoids accidentally installing a CUDA build that fails on Intel UHD.
+ 
 ```bash
 pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
 ```
-
-### 4. Install dependencies
-
+ 
+**4. Install the remaining dependencies**
+ 
 ```bash
 pip install -r requirements.txt
-````
-
-### 5. Verify installation
-
+```
+ 
+**5. Verify the installation** (works on Windows, macOS and Linux)
+ 
 ```bash
-python - <<'EOF'
-import torch, cv2, ultralytics, numpy
-print("torch      :", torch.__version__, " | CUDA:", torch.cuda.is_available())
-print("opencv     :", cv2.__version__)
-print("ultralytics:", ultralytics.__version__)
-print("numpy      :", numpy.__version__)
-EOF
+python -c "import torch, cv2, ultralytics, numpy; print('torch:', torch.__version__, '| CUDA:', torch.cuda.is_available()); print('opencv:', cv2.__version__); print('ultralytics:', ultralytics.__version__); print('numpy:', numpy.__version__)"
 ```
-
-Expected output (example):
+ 
+Example output:
+ 
 ```
-torch      : 2.3.1+cpu  | CUDA: False
-opencv     : 4.10.0
+torch: 2.3.1+cpu | CUDA: False
+opencv: 4.10.0
 ultralytics: 8.3.18
-numpy      : 2.0.1
+numpy: 2.0.1
 ```
+ 
 ---
-
-### ▶️ Run the Project
-
+ 
+## ▶️ Usage
+ 
 ```bash
 python main.py
 ```
-
-You will be asked:
-
+ 
+You will be prompted for:
+ 
 ```
-  Use webcam or video file? [webcam/video]: _
-  Choose model size [n/s/m] (default=s): _
-  Save output video? [y/n]: _
-  Change performance settings? [y/n]: _
+Use webcam or video file? [webcam/video]:
+Choose model size [n/s/m] (default=s):
+Save output video? [y/n]:
+Change performance settings? [y/n]:
 ```
-## ⌨️ Command-Line Flags (advanced / automation)
-
-Skip all prompts by passing flags directly:
-
+ 
+### Command-line flags
+ 
 ```bash
-# Webcam, nano model, no save
+# Webcam, nano model, no saving
 python main.py --source 0 --model yolov8n.pt
-
+ 
 # Video file, small model, save output
 python main.py --source traffic.mp4 --model yolov8s.pt --save out.mp4
-
-# Custom confidence + inference size
+ 
+# Custom confidence and inference size
 python main.py --source 0 --conf 0.5 --infer-size 320
-
-# Frame-skip (process every 2nd frame — faster on slow CPUs)
+ 
+# Process every 2nd frame (faster on slow CPUs)
 python main.py --source 0 --frame-skip 1
 ```
-
+ 
 | Flag | Default | Description |
 |---|---|---|
-| `--source` | *(prompt)* | `0` = webcam, or path to video |
+| `--source` | *(prompt)* | `0` for webcam, or a path to a video |
 | `--model` | *(prompt)* | `yolov8n.pt`, `yolov8s.pt`, `yolov8m.pt` |
 | `--conf` | `0.45` | Detection confidence threshold (0–1) |
-| `--infer-size` | `416` | Inference image dimension in pixels |
-| `--frame-skip` | `0` | Skip N frames between inferences |
+| `--infer-size` | `416` | Inference image size in pixels |
+| `--frame-skip` | `0` | Number of frames to skip between inferences |
 | `--save` | *(prompt)* | Output video path |
-| `--display-width` | `960` | Max display width in pixels |
-
+| `--display-width` | `960` | Maximum display width in pixels |
+ 
 ---
-
-## ⚡ Performance Optimisation Guide
-
-### Intel UHD (no discrete GPU) — recommended settings
-
-| Use-case | `--infer-size` | `--frame-skip` | Expected FPS |
+ 
+## ⚡ Performance Guide (Intel UHD, no discrete GPU)
+ 
+| Use case | `--infer-size` | `--frame-skip` | Approx. FPS |
 |---|---|---|---|
 | Real-time webcam (720p) | 320 | 1 | ~18–25 |
 | Balanced | 416 | 0 | ~10–18 |
 | High accuracy | 640 | 0 | ~5–10 |
-
-### Tips
-
-1. **Use `yolov8n`** — the nano model is ~4× faster than small on CPU, with  
-   only a modest accuracy drop for common objects.
-
-2. **Lower `--infer-size`** — `320` is plenty for detecting people and vehicles  
-   in typical scenes; `640` adds detail but halves your FPS.
-
-3. **Enable frame-skip** — `--frame-skip 1` runs inference every other frame,  
-   re-using the last detection on skipped frames. Great for video files.
-
-4. **Set `--display-width 640`** — halving the display resolution reduces  
-   OpenCV rendering time on large monitors.
-
-5. **Close background apps** — YOLO on CPU is memory-bandwidth bound;  
-   closing browsers / other processes frees significant bandwidth.
-
-6. **OMP_NUM_THREADS** — if you notice thermal throttling, cap CPU threads:
-   ```bash
-   # Windows PowerShell
-   $env:OMP_NUM_THREADS = "4"; python main.py
-
-   # macOS / Linux
-   OMP_NUM_THREADS=4 python main.py
-   ```
-
----
-
-## 🏷 Detected Classes (COCO — 80 classes)
-
+ 
+> FPS values are approximate and depend on your CPU, model size and background load.
+ 
+**Tips**
+ 
+1. **Use `yolov8n`**: the nano model is much faster than `s` on CPU, with a modest accuracy drop for common objects.
+2. **Lower `--infer-size`**: 320 is enough for people and vehicles in typical scenes.
+3. **Enable frame skipping**: `--frame-skip 1` runs inference on every other frame.
+4. **Reduce `--display-width`**: a smaller display window lowers OpenCV rendering time.
+5. **Close background apps**: CPU inference is memory-bandwidth bound.
+6. **Cap CPU threads** if you see thermal throttling:
+```bash
+# Windows PowerShell
+$env:OMP_NUM_THREADS = "4"; python main.py
+ 
+# macOS / Linux
+OMP_NUM_THREADS=4 python main.py
 ```
-person  bicycle  car  motorcycle  airplane  bus  train  truck  boat
-traffic light  fire hydrant  stop sign  parking meter  bench
-bird  cat  dog  horse  sheep  cow  elephant  bear  zebra  giraffe
-backpack  umbrella  handbag  tie  suitcase  frisbee  skis  snowboard
-sports ball  kite  baseball bat  baseball glove  skateboard  surfboard
-tennis racket  bottle  wine glass  cup  fork  knife  spoon  bowl
-banana  apple  sandwich  orange  broccoli  carrot  hot dog  pizza
-donut  cake  chair  couch  potted plant  bed  dining table  toilet
-tv  laptop  mouse  remote  keyboard  cell phone  microwave  oven
-toaster  sink  refrigerator  book  clock  vase  scissors  teddy bear
-hair drier  toothbrush
+ 
+<details>
+<summary>🏷 Detectable classes (COCO, 80 classes)</summary>
 ```
-
+person bicycle car motorcycle airplane bus train truck boat
+traffic light fire hydrant stop sign parking meter bench
+bird cat dog horse sheep cow elephant bear zebra giraffe
+backpack umbrella handbag tie suitcase frisbee skis snowboard
+sports ball kite baseball bat baseball glove skateboard surfboard
+tennis racket bottle wine glass cup fork knife spoon bowl
+banana apple sandwich orange broccoli carrot hot dog pizza
+donut cake chair couch potted plant bed dining table toilet
+tv laptop mouse remote keyboard cell phone microwave oven
+toaster sink refrigerator book clock vase scissors teddy bear
+hair drier toothbrush
+```
+ 
+</details>
 ---
-
-## 🎬 Demo Example
-
-### 📥 Input
-[Input Video](https://github.com/user-attachments/assets/59a4c141-e06a-41c4-8333-e5153c1e1a68)
-
-### 📤 Output
-[Output Video](https://github.com/user-attachments/assets/b4298d0b-e381-4533-b8e7-2f2f1bfc90a7)
-
+ 
+## 📚 What I Learned
+ 
+- Why CPU inference is slow, and how image size and model size trade off against accuracy
+- Using frame skipping to keep a real-time feel on limited hardware
+- Managing CPU-only PyTorch installs and virtual environments
+- Building a flexible CLI with both interactive and flag-based modes
+## 🛣️ Future Improvements
+ 
+- [ ] Export to **ONNX / OpenVINO** for faster Intel CPU inference
+- [ ] Add **object tracking** (ByteTrack) with unique IDs
+- [ ] Train on a **custom dataset** for a specific use case
+- [ ] Build a **Streamlit** web interface
+- [ ] Add benchmark results for each model size
 ## 📄 License
-
-This project template is released under the **MIT License**.  
-YOLOv8 is © Ultralytics and licensed under AGPL-3.0.
-
----
-
-> Built for Python 3.13 · Intel UHD CPU · Ultralytics YOLOv8
+ 
+Released under the **MIT License**. YOLOv8 is © Ultralytics and licensed under AGPL-3.0.
+ 
+## 👩‍💻 Author
+ 
+**Digisha Mehta** · [GitHub](https://github.com/mehtadigisha) · [LinkedIn](your-linkedin-url)
+ 
+⭐ If this helped you, please star the repo!
